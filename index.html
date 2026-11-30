@@ -152,7 +152,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent)}
 <div id="app"></div>
 
 <script>
-const VERSAO="1.0"; // aumentar a cada atualização publicada
+const VERSAO="1.1"; // aumentar a cada atualização publicada
 /* ============ VOCABULÁRIO (para quem está aprendendo) ============ */
 const TIPOS = {
   "PG":  ["Plano geral","Mostra o ambiente inteiro. Situa onde a cena acontece."],
@@ -332,7 +332,7 @@ function home(){
       <span class="muted" style="font-size:12px">v${VERSAO}</span><button class="btn sm ghost" onclick="importJSON()">Importar</button></header>
     <div class="wrap">
       ${db.projects.length?`<div class="label" style="margin-top:6px">Seus vídeos</div>${list}`:
-      `<div class="empty"><b>Nenhum vídeo planejado ainda.</b>Crie um vídeo, escolha um modelo e o app monta a lista de planos que você precisa gravar. No dia da gravação, use o <b style="display:inline;font-size:inherit">Modo Set</b> para ir plano a plano marcando os takes.</div>`}
+      `<div class="empty"><b>Nenhum vídeo planejado ainda.</b>Crie um vídeo, escolha um modelo e o app monta a lista de planos que você precisa gravar.</div>`}
     </div>
     <div class="fab"><button class="btn primary" onclick="openSheet('new')">+ Novo vídeo</button></div>`;
 }
@@ -389,7 +389,7 @@ function proj(){
       <div class="tabs">${[["plano","Planos"],["check","Checklist"],["roteiro","Roteiro"],["mais","Mais"]].map(([k,v])=>`<button class="${ui.tab===k?'on':''}" onclick="ui.tab='${k}';render()">${v}</button>`).join("")}</div>
       ${body}
     </div>
-    ${p.shots.length?`<div class="fab"><button class="btn rec" onclick="openSet()">● Modo Set — gravar</button></div>`:""}`;
+`;
 }
 
 /* ---------- sheets ---------- */

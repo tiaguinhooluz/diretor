@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111113">
+<title>Diretor — plano de gravação</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{
+  --bg:#111113; --surface:#1a1a1d; --surface2:#232327; --line:#2f2f35;
+  --ink:#f2f0eb; --muted:#9a978f; --accent:#f4b63f; --rec:#ff4d3d; --ok:#4cc38a; --bad:#e5534b;
+  --r:10px; --mono:ui-monospace,"Cascadia Mono",Consolas,monospace;
+  --sans:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.wrap{max-width:760px;margin:0 auto;padding:16px 16px 120px}
+header.top{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+header.top h1{font-size:17px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.2px}
+.back{font-size:22px;width:44px;height:44px;margin-left:-10px}
+.btn{min-height:44px;padding:0 16px;border-radius:var(--r);background:var(--surface2);border:1px solid var(--line);font-weight:600}
+.btn.primary{background:var(--accent);color:#1a1300;border-color:var(--accent)}
+.btn.rec{background:var(--rec);color:#fff;border-color:var(--rec)}
+.btn.ghost{background:none}
+.btn.sm{min-height:34px;padding:0 10px;font-size:13px}
+.btn:focus-visible,.chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.muted{color:var(--muted)}
+.label{font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);font-weight:600}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.grow{flex:1}
+
+/* projects */
+.proj{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.proj .name{font-weight:600;font-size:16px}
+.bar{height:4px;background:var(--surface2);border-radius:2px;overflow:hidden;margin-top:8px}
+.bar>i{display:block;height:100%;background:var(--ok)}
+.empty{padding:48px 0;color:var(--muted)}
+.empty b{color:var(--ink);display:block;font-size:18px;margin-bottom:6px}
+
+/* tabs */
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:0 -16px 16px;padding:0 16px;overflow-x:auto}
+.tabs button{padding:12px 12px;color:var(--muted);font-weight:600;border-bottom:2px solid transparent;white-space:nowrap}
+.tabs button.on{color:var(--ink);border-color:var(--accent)}
+
+/* shots */
+.scene-h{margin:22px 0 6px;display:flex;align-items:baseline;gap:8px}
+.scene-h b{font-size:13px;letter-spacing:.5px}
+.shot{display:grid;grid-template-columns:46px 1fr auto;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:start}
+.shot .num{font-family:var(--mono);font-size:20px;font-weight:700;color:var(--accent);line-height:1.1}
+.shot.done .num{color:var(--ok)}
+.shot.done .desc{color:var(--muted);text-decoration:line-through;text-decoration-color:#555}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px}
+.tag{font-size:11px;font-weight:700;padding:2px 7px;border-radius:5px;background:var(--surface2);color:var(--ink);letter-spacing:.3px}
+.tag.t{background:#3a2f14;color:var(--accent)}
+.desc{line-height:1.4}
+.fala{margin-top:6px;font-style:italic;color:#cfcac0;font-size:14px}
+.fala:before{content:"“"}.fala:after{content:"”"}
+.takes-mini{font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:6px}
+.takes-mini .ok{color:var(--ok)}.takes-mini .best{color:var(--accent)}
+.ord{display:flex;flex-direction:column;gap:2px}
+.ord button{width:34px;height:30px;border-radius:6px;color:var(--muted)}
+.ord button:hover{background:var(--surface2);color:var(--ink)}
+
+.fab{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%);display:flex;gap:10px;justify-content:center;z-index:6}
+.fab .btn{flex:1;max-width:360px;min-height:52px;font-size:16px}
+
+/* checklist */
+.check{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.check input{width:22px;height:22px;accent-color:var(--ok)}
+.check.on span{color:var(--muted);text-decoration:line-through}
+.check .x{margin-left:auto;color:var(--muted);width:32px;height:32px}
+
+/* sheet / modal */
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--surface);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+@media(min-width:700px){.sheet-bg{align-items:center}.sheet{border-radius:16px;border:1px solid var(--line)}}
+.sheet h2{margin:0 0 14px;font-size:18px}
+.f{margin-bottom:14px}
+.f>.label{display:block;margin-bottom:6px}
+input[type=text],input[type=number],textarea,select{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:11px 12px;min-height:44px}
+textarea{min-height:80px;resize:vertical;line-height:1.4}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{padding:8px 11px;border-radius:8px;background:var(--bg);border:1px solid var(--line);font-size:13px;font-weight:600;min-height:38px}
+.chip.on{background:var(--accent);color:#1a1300;border-color:var(--accent)}
+.hint{font-size:12px;color:var(--muted);margin-top:6px;min-height:16px}
+.tpl{display:block;width:100%;text-align:left;padding:14px;border:1px solid var(--line);border-radius:var(--r);margin-bottom:8px;background:var(--bg)}
+.tpl b{display:block;margin-bottom:3px}
+.tpl span{font-size:13px;color:var(--muted)}
+.tpl.on{border-color:var(--accent)}
+
+/* SET MODE */
+.set{position:fixed;inset:0;background:#000;z-index:30;display:flex;flex-direction:column}
+.set-top{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #222}
+.set-top .prog{font-family:var(--mono);color:var(--muted)}
+.set-body{flex:1;overflow:auto;padding:18px 18px 12px;max-width:760px;width:100%;margin:0 auto}
+.slate{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #333;border-radius:var(--r);overflow:hidden;margin-bottom:18px}
+.slate>div{padding:10px 12px;border-right:1px solid #333}
+.slate>div:last-child{border:0}
+.slate .v{font-family:var(--mono);font-size:30px;font-weight:700;margin-top:2px}
+.set .big{font-size:22px;line-height:1.35;font-weight:600;margin:10px 0 12px;text-wrap:pretty}
+.set .fala{font-size:18px}
+.tech{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.tech div{background:#141416;border-radius:8px;padding:10px 12px}
+.tech .v{font-weight:600;margin-top:3px}
+.tech .h{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.3}
+.tk{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #1e1e1e}
+.tk .n{font-family:var(--mono);width:52px;color:var(--muted)}
+.tk .s{display:flex;gap:6px;margin-left:auto}
+.tk .s button{min-width:44px;height:40px;border-radius:8px;border:1px solid #333;font-weight:700;font-size:13px;padding:0 8px}
+.tk .s .on.ok{background:var(--ok);border-color:var(--ok);color:#00140a}
+.tk .s .on.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.tk .s .on.best{background:var(--accent);border-color:var(--accent);color:#1a1300}
+.set-foot{padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid #222;display:grid;grid-template-columns:auto 1fr auto;gap:10px;max-width:760px;width:100%;margin:0 auto}
+.set-foot .btn{min-height:56px;font-size:16px}
+.timer{font-family:var(--mono);font-size:44px;font-weight:700;text-align:center;margin:6px 0 2px;letter-spacing:1px}
+.timer.live{color:var(--rec)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--rec);margin-right:8px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.dot{animation:none}}
+
+/* TELEPROMPTER */
+.tp{position:fixed;inset:0;background:#000;z-index:40;display:flex;flex-direction:column}
+.tp-view{flex:1;overflow:hidden;position:relative}
+.tp-text{position:absolute;left:0;right:0;padding:45vh 8vw 60vh;font-size:var(--tps,42px);line-height:1.35;font-weight:600;white-space:pre-wrap}
+.tp.mirror .tp-text{transform:scaleX(-1)}
+.tp-line{position:absolute;left:0;right:0;top:40vh;height:2px;background:rgba(244,182,63,.35);pointer-events:none}
+.tp-ctl{display:flex;gap:8px;align-items:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #222;flex-wrap:wrap}
+.tp-ctl input[type=range]{width:110px;accent-color:var(--accent)}
+
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#111;padding:10px 16px;border-radius:8px;font-weight:600;z-index:60}
+
+@media print{
+  header.top,.tabs,.fab,.ord,.noprint{display:none!important}
+  body{background:#fff;color:#000}
+  .shot{break-inside:avoid;border-color:#ccc}
+  .tag{border:1px solid #999;background:none;color:#000}
+  .shot .num{color:#000}
+  .fala{color:#333}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+const VERSAO="1.0"; // aumentar a cada atualização publicada
+/* ============ VOCABULÁRIO (para quem está aprendendo) ============ */
+const TIPOS = {
+  "PG":  ["Plano geral","Mostra o ambiente inteiro. Situa onde a cena acontece."],
+  "PA":  ["Plano americano","Do joelho para cima. Mostra corpo e gesto."],
+  "PM":  ["Plano médio","Da cintura para cima. O plano padrão de quem fala para a câmera."],
+  "PP":  ["Primeiro plano","Do peito para cima. Mais intimidade, emoção."],
+  "CL":  ["Close","Só o rosto. Reação, expressão forte."],
+  "DET": ["Detalhe","Objeto, mãos, textura do produto. Ótimo para B-roll."],
+  "POV": ["Ponto de vista","Câmera no lugar dos olhos de quem age (ex.: segurando o produto)."],
+  "OTS": ["Por cima do ombro","Câmera atrás do ombro, mostrando o que a pessoa vê/faz."],
+  "SOM": ["Só som","Gravar áudio/SFX reais. A imagem não importa, o som sim: silêncio à volta."],
+};
+const ANGULOS = {
+  "Altura dos olhos":["Neutro, natural. Padrão para falar com a câmera."],
+  "De cima (plongée)":["Câmera acima, olhando para baixo. Deixa a pessoa menor/fofa."],
+  "De baixo (contra-plongée)":["Câmera abaixo, olhando para cima. Passa poder, imponência."],
+  "Zenital (top-down)":["Câmera 90° em cima da mesa. Clássico de unboxing e receitas."],
+  "Holandês (inclinado)":["Câmera torta. Tensão, energia, estilo."],
+};
+const MOVS = {
+  "Estático":["Tripé, sem mexer. Mais limpo e profissional."],
+  "Mão livre":["Câmera na mão, levemente viva. Mais natural/UGC."],
+  "Push-in":["Aproxima devagar do assunto. Cria foco e tensão."],
+  "Pull-out":["Afasta devagar. Revela o contexto, bom para finais."],
+  "Pan":["Gira a câmera para os lados no próprio eixo."],
+  "Tilt":["Gira a câmera para cima/baixo no próprio eixo."],
+  "Travelling":["A câmera inteira se desloca de lado, acompanhando."],
+  "Órbita":["Gira em volta do assunto. Ótimo para produto."],
+  "Revelação":["Começa tapado (mão, objeto) e revela o assunto."],
+};
+
+/* ============ MODELOS (baseados em formatos comuns de UGC/redes) ============ */
+const S = (scene,type,angle,move,desc,fala="",dur=3) => ({scene,type,angle,move,desc,fala,dur});
+const MODELOS = [
+  {id:"ugc", nome:"UGC narrado de produto", sub:"Gancho → problema → produto → uso → resultado → CTA. 9:16, ~30s.",
+   shots:[
+    S("1. Gancho","DET","Altura dos olhos","Push-in","Produto entrando no quadro rápido, mão colocando na mesa.","Eu não acreditava que isso funcionava…",2),
+    S("1. Gancho","CL","Altura dos olhos","Mão livre","Expressão de curiosidade olhando para a CÂMERA.","",2),
+    S("2. Problema","PM","Altura dos olhos","Estático","Mostrar o problema que o produto resolve (situação do dia a dia).","Sabe quando…",4),
+    S("3. Produto","DET","Zenital (top-down)","Estático","Unboxing: mãos abrindo a embalagem em cima da mesa.","",4),
+    S("3. Produto","DET","Altura dos olhos","Órbita","Produto girando/órbita lenta, rótulo legível.","",3),
+    S("4. Uso","PP","Altura dos olhos","Mão livre","Usando o produto, olhando para o PRODUTO.","Olha como é fácil de usar",4),
+    S("4. Uso","DET","Altura dos olhos","Push-in","Textura bem de perto (macro).","",2),
+    S("5. Resultado","PM","Altura dos olhos","Estático","Reação satisfeita, olhando para a CÂMERA.","O resultado foi esse aqui",3),
+    S("6. CTA","PM","Altura dos olhos","Pull-out","Segurando o produto ao lado do rosto, sorrindo.","Link aqui embaixo!",3),
+   ],
+   check:["Bateria cheia + reserva","Cartão de memória vazio","Câmera em 4K 25p, S-Log2 (ou perfil padrão)","Foco no rosto/olhos ligado","Microfone testado (gravar 5s e ouvir)","Luz de frente (janela ou ring light), sem contra-luz","Fundo arrumado, nada que distraia","Produto limpo, rótulo virado para a câmera","Celular no modo avião"]},
+  {id:"unbox", nome:"Unboxing", sub:"Caixa fechada → abrir → revelar → detalhes → primeira impressão.",
+   shots:[
+    S("1. Caixa","DET","Zenital (top-down)","Estático","Caixa fechada no centro da mesa.","",2),
+    S("1. Caixa","DET","Zenital (top-down)","Estático","Mãos abrindo devagar.","",4),
+    S("2. Revelação","DET","Altura dos olhos","Revelação","Tirando o produto da caixa, mão passa na frente e revela.","",3),
+    S("3. Detalhes","DET","Altura dos olhos","Órbita","Órbita no produto.","",3),
+    S("3. Detalhes","DET","Altura dos olhos","Push-in","Close nos detalhes (botões, textura, logo).","",3),
+    S("4. Opinião","PM","Altura dos olhos","Estático","Primeira impressão falando para a câmera.","Minha primeira impressão é…",6),
+   ],
+   check:["Bateria e cartão","Mesa limpa, fundo neutro","Luz suave de lado","Unhas/mãos arrumadas (aparecem muito)","Tripé com braço para zenital"]},
+  {id:"tutorial", nome:"Tutorial / passo a passo", sub:"Resultado primeiro → materiais → passos → resultado final.",
+   shots:[
+    S("1. Resultado","DET","Altura dos olhos","Órbita","Mostrar o resultado final logo no início (gancho).","Hoje eu vou te ensinar a fazer isso",3),
+    S("2. Materiais","DET","Zenital (top-down)","Estático","Todos os materiais organizados na mesa.","Você vai precisar de…",3),
+    S("3. Passos","DET","Zenital (top-down)","Estático","Passo 1.","",4),
+    S("3. Passos","DET","Zenital (top-down)","Estático","Passo 2.","",4),
+    S("3. Passos","DET","Zenital (top-down)","Estático","Passo 3.","",4),
+    S("4. Final","PM","Altura dos olhos","Estático","Mostrando o resultado para a câmera.","E ficou assim!",3),
+   ],
+   check:["Materiais separados","Tripé zenital","Luz uniforme sem sombra da câmera","Bateria e cartão"]},
+  {id:"vlog", nome:"Rotina / day in the life", sub:"Sequência de momentos curtos com B-roll e fala por cima.",
+   shots:[
+    S("1. Manhã","PG","Altura dos olhos","Estático","Ambiente acordando: janela, luz entrando.","",2),
+    S("1. Manhã","DET","De cima (plongée)","Mão livre","Café sendo servido.","",2),
+    S("2. Dia","POV","Altura dos olhos","Mão livre","POV andando/fazendo uma tarefa.","",3),
+    S("2. Dia","OTS","Altura dos olhos","Estático","Por cima do ombro, trabalhando.","",3),
+    S("3. Noite","PP","Altura dos olhos","Estático","Falando para a câmera, resumo do dia.","",5),
+   ],
+   check:["Bateria extra (dia longo)","Cartão com espaço","Lista de momentos a captar"]},
+  {id:"branco", nome:"Em branco", sub:"Começar do zero.", shots:[], check:["Bateria e cartão","Luz","Áudio testado"]},
+];
+
+/* ============ PROJETO INICIAL: Barbearia Ricardo Alves ============ */
+const B=(scene,type,angle,move,desc,dur,notes="")=>({scene,type,angle,move,desc,fala:"",dur,notes});
+const SEED_BARBEARIA={
+  id:"barbearia-ra-v2", name:"Barbearia Ricardo Alves (Viseu) — B-roll v2", format:"16:9 + 9:16", created:Date.now(), script:"",
+  notes:`Só música + SFX + cortes, SEM narração. ~45–60 s em 16:9 + corte 9:16 de ~30 s.
+Gravar em 4K horizontal com a ação ao centro → o vertical recorta-se do mesmo material.
+
+ESTRUTURA DA EDIÇÃO (cortes no ritmo da música)
+0–5 s Abertura — escuro → luz / porta; letreiro em close. SFX: interruptor, sino/porta
+5–12 s O espaço — salão vazio, cadeiras, bancada, prateleira. SFX: ambiente suave
+12–20 s Detalhes — tesoura, máquina, pente, navalha, toalhas. SFX: clack, zumbido (no batimento)
+20–26 s Convívio — café (câmara lenta), comando, pessoas a rir. SFX: café, botões
+26–42 s O corte — capa, máquina, tesoura, navalha, toalha quente, pomada, escova. SFX: máquina, tesoura, spray, whoosh
+42–48 s Resultado — cadeira roda, espelho, aperto de mão. (deixar a música subir)
+48–55 s Equipa — retrato de cada barbeiro (3 s)
+55–60 s Logo — logo animado + "Quinta da Carreira · Viseu" + @ricardoalvesbarbershop. SFX: whoosh/impacto
+
+CORTE 9:16 (~30 s): abertura curta → 2 planos do espaço → 3 detalhes → 1 convívio → corte rápido → resultado → logo.
+
+(v1 com narração/conceito "casa" guardada para um pacote futuro.)`,
+  check:["Câmara: 4K 25p, obturador 1/50","Câmara lenta: 1080p 100 fps (café, capa, toalha)","Pedir o LOGO em PNG transparente (ou vetor) ao Ricardo","Pedir autorização a quem aparecer","Luz da janela de lado, nunca atrás das pessoas","Desligar luzes que piscam","Movimentos lentos e estáveis; cada plano 5–8 s","Gravar cada coisa 2–3 vezes","Combinar 1 cliente com cabelo já crescido","Espaço arrumado ANTES de abrir (sem clientes)","Baterias carregadas + cartão vazio","Tripé / estabilizador"].map(t=>({t,on:false})),
+  shots:[
+    B("Espaço (antes de abrir)","PG","Altura dos olhos","Estático","Fachada + letreiro, de dia.",2,"Abertura."),
+    B("Espaço (antes de abrir)","PG","Altura dos olhos","Estático","Fachada + letreiro ao fim do dia com as luzes acesas (se possível).",2,"Alternativa para abertura/fecho."),
+    B("Espaço (antes de abrir)","PG","Altura dos olhos","Estático","Porta a abrir — vista de DENTRO.",2,"SFX: sino/porta."),
+    B("Espaço (antes de abrir)","PG","Altura dos olhos","Estático","Porta a abrir — vista de FORA.",2,"SFX: sino/porta."),
+    B("Espaço (antes de abrir)","PG","Altura dos olhos","Estático","Luz a acender: começar com o salão ESCURO.",2,"SFX: clique do interruptor. Abertura 0–5 s."),
+    B("Espaço (antes de abrir)","PG","Altura dos olhos","Travelling","Plano largo do salão vazio: deslizar lento da ESQUERDA para a DIREITA.",4,"5–12 s."),
+    B("Espaço (antes de abrir)","PG","Altura dos olhos","Travelling","Plano largo do salão vazio: deslizar lento da DIREITA para a ESQUERDA.",3,""),
+    B("Espaço (antes de abrir)","PM","Altura dos olhos","Estático","Cada cadeira DE FRENTE.",2,"Repetir para cada cadeira."),
+    B("Espaço (antes de abrir)","PM","Altura dos olhos","Órbita","Cada cadeira DE LADO + espelhos.",2,"Repetir para cada cadeira."),
+    B("Espaço (antes de abrir)","PG","Altura dos olhos","Pan","Zona de estar vazia, máquina de café, consola/TV.",2,""),
+    B("Espaço (antes de abrir)","DET","Altura dos olhos","Push-in","Logo na parede/montra (close).",3,"Para o fecho (55–60 s) — fundo do logo animado."),
+    B("Detalhes","DET","Altura dos olhos","Estático","Tesoura a abrir/fechar.",2,"5–8 s de gravação. SFX: clack (no batimento)."),
+    B("Detalhes","DET","Altura dos olhos","Estático","Máquina a ligar.",2,"SFX: zumbido."),
+    B("Detalhes","DET","Zenital (top-down)","Travelling","Pentes, navalha, escovas na bancada.",2,""),
+    B("Detalhes","DET","Altura dos olhos","Travelling","Prateleira de produtos — deslizar devagar.",2,""),
+    B("Detalhes","DET","Altura dos olhos","Estático","Toalhas dobradas, borrifador, capa pendurada.",2,""),
+    B("Convívio","DET","Altura dos olhos","Estático","Café a sair da máquina.",2,"1080p 100 fps (câmara lenta). SFX: máquina de café."),
+    B("Convívio","DET","Altura dos olhos","Estático","Chávena pousada / entregue a alguém.",1,""),
+    B("Convívio","OTS","Altura dos olhos","Mão livre","Mãos no comando + ecrã + reação.",2,"SFX: botões do comando."),
+    B("Convívio","PM","Altura dos olhos","Mão livre","2–3 pessoas a conversar e a rir na zona de estar.",2,"Deixar rolar 2–3 min. Pedir autorização."),
+    B("O corte","PM","Altura dos olhos","Estático","Capa a abrir no ar.",2,"1080p 100 fps. SFX: whoosh."),
+    B("O corte","DET","Altura dos olhos","Mão livre","Máquina na nuca / degradê.",3,"SFX: máquina."),
+    B("O corte","DET","De cima (plongée)","Mão livre","Tesoura por cima.",2,"SFX: tesoura."),
+    B("O corte","DET","Altura dos olhos","Push-in","Navalha no contorno.",2,""),
+    B("O corte","PP","Altura dos olhos","Estático","Toalha quente com vapor.",2,"1080p 100 fps. Luz de lado para o vapor aparecer."),
+    B("O corte","DET","Altura dos olhos","Estático","Pó/pomada nas mãos + finalização.",2,"SFX: spray."),
+    B("O corte","DET","Altura dos olhos","Estático","Escova a limpar o pescoço.",1,"SFX: whoosh na transição."),
+    B("Resultado","PM","Altura dos olhos","Estático","Revelação: câmara FIXA à frente da cadeira, a cadeira roda devagar.",3,"42–48 s. Deixar a música subir."),
+    B("Resultado","OTS","Altura dos olhos","Estático","Cliente ao espelho — reação.",2,""),
+    B("Resultado","PM","Altura dos olhos","Estático","Aperto de mão cliente + barbeiro.",1,""),
+    B("Equipa","PP","Altura dos olhos","Estático","Retrato de CADA barbeiro: 3 s sério a olhar para a câmara, depois sorriso.",3,"Duplicar este plano para cada barbeiro. 48–55 s."),
+    B("Equipa","PG","Altura dos olhos","Estático","Equipa toda junta.",3,"Fecho, antes do logo."),
+    B("Som (SFX reais)","SOM","Altura dos olhos","Estático","30 s de som: máquina.",0,"SFX reais > banco de sons. Silêncio no resto do salão."),
+    B("Som (SFX reais)","SOM","Altura dos olhos","Estático","30 s de som: tesoura.",0,""),
+    B("Som (SFX reais)","SOM","Altura dos olhos","Estático","30 s de som: borrifador.",0,""),
+    B("Som (SFX reais)","SOM","Altura dos olhos","Estático","30 s de som: café.",0,""),
+    B("Som (SFX reais)","SOM","Altura dos olhos","Estático","30 s de som: risos / ambiente.",0,""),
+  ].map((s,k)=>({...s,id:"ra"+k,takes:[],done:false}))
+};
+
+/* ============ ESTADO ============ */
+const KEY="diretor.v1";
+let db = load();
+db.seeded=db.seeded||[];
+if(!db.seeded.includes(SEED_BARBEARIA.id)){db.projects.unshift(SEED_BARBEARIA);db.seeded.push(SEED_BARBEARIA.id);localStorage.setItem(KEY,JSON.stringify(db))}
+let ui = {view:"home", pid:null, tab:"plano", sheet:null, set:null, tp:null};
+function load(){ try{return JSON.parse(localStorage.getItem(KEY))||{projects:[]}}catch(e){return{projects:[]}} }
+function save(){ localStorage.setItem(KEY,JSON.stringify(db)) }
+const uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const P=()=>db.projects.find(p=>p.id===ui.pid);
+function toast(m){const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),1800)}
+function stats(p){const n=p.shots.length,d=p.shots.filter(s=>s.done).length,t=p.shots.reduce((a,s)=>a+s.takes.length,0),sec=p.shots.reduce((a,s)=>a+(+s.dur||0),0);return{n,d,t,sec}}
+
+/* ============ RENDER ============ */
+const app=document.getElementById("app");
+function render(){
+  let h="";
+  if(ui.view==="home") h=home();
+  else if(ui.view==="proj") h=proj();
+  if(ui.sheet) h+=sheet();
+  if(ui.set) h+=setMode();
+  if(ui.tp) h+=prompter();
+  app.innerHTML=h;
+  if(ui.tp) tpStart();
+}
+
+function home(){
+  const list=db.projects.map(p=>{const s=stats(p);return`
+    <div class="proj" onclick="openProj('${p.id}')">
+      <div class="grow"><div class="name">${esc(p.name)}</div>
+        <div class="muted" style="font-size:13px;margin-top:2px">${s.d}/${s.n} planos · ${s.t} takes · ~${s.sec}s · ${esc(p.format)}</div>
+        <div class="bar"><i style="width:${s.n?s.d/s.n*100:0}%"></i></div></div>
+      <span class="muted">›</span></div>`}).join("");
+  return `<header class="top"><h1>Diretor</h1>
+      <span class="muted" style="font-size:12px">v${VERSAO}</span><button class="btn sm ghost" onclick="importJSON()">Importar</button></header>
+    <div class="wrap">
+      ${db.projects.length?`<div class="label" style="margin-top:6px">Seus vídeos</div>${list}`:
+      `<div class="empty"><b>Nenhum vídeo planejado ainda.</b>Crie um vídeo, escolha um modelo e o app monta a lista de planos que você precisa gravar. No dia da gravação, use o <b style="display:inline;font-size:inherit">Modo Set</b> para ir plano a plano marcando os takes.</div>`}
+    </div>
+    <div class="fab"><button class="btn primary" onclick="openSheet('new')">+ Novo vídeo</button></div>`;
+}
+
+function proj(){
+  const p=P(), s=stats(p);
+  let body="";
+  if(ui.tab==="plano"){
+    let lastScene=null, i=0;
+    body = p.shots.length? p.shots.map((sh,idx)=>{i++;
+      const head = sh.scene!==lastScene?`<div class="scene-h"><b>${esc(sh.scene||"Sem cena")}</b></div>`:"";
+      lastScene=sh.scene;
+      const tk=sh.takes.length?`<div class="takes-mini">${sh.takes.map(t=>`<span class="${t.st||''}">T${t.n}${t.st==="best"?"★":t.st==="ok"?"✓":t.st==="bad"?"✗":""}</span>`).join(" ")}</div>`:"";
+      return head+`<div class="shot ${sh.done?'done':''}">
+        <div class="num" onclick="editShot('${sh.id}')">${String(i).padStart(2,"0")}</div>
+        <div onclick="editShot('${sh.id}')" style="cursor:pointer">
+          <div class="tags"><span class="tag t" title="${esc(TIPOS[sh.type]?.[0])}">${esc(sh.type)}</span><span class="tag">${esc(sh.angle)}</span><span class="tag">${esc(sh.move)}</span><span class="tag">${+sh.dur||0}s</span></div>
+          <div class="desc">${esc(sh.desc)||'<span class="muted">Sem descrição</span>'}</div>
+          ${sh.fala?`<div class="fala">${esc(sh.fala)}</div>`:""}${sh.notes?`<div class="muted" style="font-size:13px;margin-top:4px">${esc(sh.notes)}</div>`:""}${tk}
+        </div>
+        <div class="ord"><button onclick="move(${idx},-1)" aria-label="Subir">▲</button><button onclick="move(${idx},1)" aria-label="Descer">▼</button></div>
+      </div>`}).join("")
+      :`<div class="empty"><b>Nenhum plano ainda.</b>Toque em “+ Plano” para adicionar o primeiro.</div>`;
+    body+=`<div class="row noprint" style="margin-top:18px"><button class="btn" onclick="editShot()">+ Plano</button></div>`;
+  }
+  if(ui.tab==="check"){
+    body=`<p class="muted" style="margin-top:0">Confira antes de apertar o REC.</p>`+
+      p.check.map((c,k)=>`<label class="check ${c.on?'on':''}"><input type="checkbox" ${c.on?'checked':''} onchange="tog(${k})"><span>${esc(c.t)}</span><button class="x" onclick="event.preventDefault();delCheck(${k})" aria-label="Remover">×</button></label>`).join("")+
+      `<div class="row" style="margin-top:14px"><input type="text" id="newcheck" class="grow" placeholder="Adicionar item…" onkeydown="if(event.key==='Enter')addCheck()" style="flex:1"><button class="btn" onclick="addCheck()">Adicionar</button></div>
+       <button class="btn ghost sm" style="margin-top:10px" onclick="p_resetCheck()">Desmarcar tudo</button>`;
+  }
+  if(ui.tab==="roteiro"){
+    const falas=p.shots.filter(s=>s.fala).map(s=>s.fala).join("\n\n");
+    body=`<p class="muted" style="margin-top:0">A narração junta as falas de todos os planos, na ordem. Use no teleprompter ou para gravar a locução.</p>
+      <div class="f"><span class="label">Roteiro / narração</span>
+      <textarea id="roteiro" style="min-height:260px" oninput="P().script=this.value;save()" placeholder="${esc(falas||'Escreva aqui a narração completa…')}">${esc(p.script||"")}</textarea></div>
+      <div class="row">
+        ${falas?`<button class="btn" onclick="P().script=${esc(JSON.stringify(falas))};save();render()">Puxar falas dos planos</button>`:""}
+        <button class="btn primary" onclick="openTP()">Abrir teleprompter</button></div>
+      <p class="hint">~${Math.round(((p.script||falas).split(/\s+/).filter(Boolean).length)/2.5)}s de fala (≈150 palavras/min).</p>`;
+  }
+  if(ui.tab==="mais"){
+    body=`<div class="f"><span class="label">Nome</span><input type="text" value="${esc(p.name)}" onchange="P().name=this.value;save();render()"></div>
+      <div class="f"><span class="label">Formato</span><div class="chips">${["9:16","16:9","16:9 + 9:16","1:1","4:5"].map(f=>`<button class="chip ${p.format===f?'on':''}" onclick="P().format='${f}';save();render()">${f}</button>`).join("")}</div></div>
+      <div class="f"><span class="label">Observações gerais</span><textarea onchange="P().notes=this.value;save()" placeholder="Locação, figurino, referências, música…">${esc(p.notes||"")}</textarea></div>
+      <div class="label" style="margin:22px 0 8px">Exportar</div>
+      <div class="row"><button class="btn" onclick="copyText()">Copiar lista (WhatsApp)</button><button class="btn" onclick="window.print()">Imprimir / PDF</button><button class="btn" onclick="exportJSON()">Backup (.json)</button></div>
+      <div class="label" style="margin:22px 0 8px">Gravação</div>
+      <div class="row"><button class="btn" onclick="resetTakes()">Zerar takes</button><button class="btn" onclick="dupProj()">Duplicar vídeo</button><button class="btn" style="color:var(--bad)" onclick="delProj()">Apagar vídeo</button></div>`;
+  }
+  return `<header class="top"><button class="back" onclick="ui.view='home';render()" aria-label="Voltar">‹</button>
+      <h1>${esc(p.name)}</h1><span class="muted" style="font-family:var(--mono);font-size:13px">${s.d}/${s.n}</span></header>
+    <div class="wrap">
+      <div class="tabs">${[["plano","Planos"],["check","Checklist"],["roteiro","Roteiro"],["mais","Mais"]].map(([k,v])=>`<button class="${ui.tab===k?'on':''}" onclick="ui.tab='${k}';render()">${v}</button>`).join("")}</div>
+      ${body}
+    </div>
+    ${p.shots.length?`<div class="fab"><button class="btn rec" onclick="openSet()">● Modo Set — gravar</button></div>`:""}`;
+}
+
+/* ---------- sheets ---------- */
+function openSheet(kind,data){ui.sheet={kind,data};render()}
+function closeSheet(){ui.sheet=null;render()}
+function sheet(){
+  const {kind,data}=ui.sheet; let c="";
+  if(kind==="new"){
+    c=`<h2>Novo vídeo</h2>
+      <div class="f"><span class="label">Nome do vídeo</span><input type="text" id="nn" placeholder="Ex.: Sérum vitamina C — Ellen"></div>
+      <div class="f"><span class="label">Modelo</span>
+      ${MODELOS.map((m,k)=>`<button class="tpl ${k===0?'on':''}" data-m="${m.id}" onclick="document.querySelectorAll('.tpl').forEach(e=>e.classList.remove('on'));this.classList.add('on')"><b>${esc(m.nome)}</b><span>${esc(m.sub)} ${m.shots.length?`· ${m.shots.length} planos`:""}</span></button>`).join("")}
+      </div>
+      <div class="row"><button class="btn ghost grow" onclick="closeSheet()">Cancelar</button><button class="btn primary grow" onclick="createProj()">Criar</button></div>`;
+  }
+  if(kind==="shot"){
+    const sh=data, scenes=[...new Set(P().shots.map(s=>s.scene).filter(Boolean))];
+    const chips=(name,obj)=>`<div class="chips">${Object.keys(obj).map(k=>`<button class="chip ${sh[name]===k?'on':''}" onclick="pick('${name}',${esc(JSON.stringify(k))})">${esc(k)}${name==="type"?` <span style="opacity:.6;font-weight:400">${esc(obj[k][0])}</span>`:""}</button>`).join("")}</div><div class="hint">${esc((obj[sh[name]]||[])[name==="type"?1:0]||"")}</div>`;
+    c=`<h2>${sh._new?"Novo plano":"Editar plano"}</h2>
+      <div class="f"><span class="label">Cena / bloco</span><input type="text" list="scenes" value="${esc(sh.scene)}" oninput="ui.sheet.data.scene=this.value" placeholder="Ex.: 1. Gancho"><datalist id="scenes">${scenes.map(s=>`<option value="${esc(s)}">`).join("")}</datalist></div>
+      <div class="f"><span class="label">O que gravar</span><textarea oninput="ui.sheet.data.desc=this.value" placeholder="Descreva a ação: quem, o quê, onde olhar…">${esc(sh.desc)}</textarea></div>
+      <div class="f"><span class="label">Fala / narração (opcional)</span><textarea style="min-height:60px" oninput="ui.sheet.data.fala=this.value">${esc(sh.fala)}</textarea></div>
+      <div class="f"><span class="label">Enquadramento</span>${chips("type",TIPOS)}</div>
+      <div class="f"><span class="label">Ângulo</span>${chips("angle",ANGULOS)}</div>
+      <div class="f"><span class="label">Movimento</span>${chips("move",MOVS)}</div>
+      <div class="f"><span class="label">Duração no vídeo (segundos)</span><input type="number" min="1" value="${+sh.dur||3}" oninput="ui.sheet.data.dur=+this.value"></div>
+      <div class="f"><span class="label">Notas técnicas (opcional)</span><input type="text" value="${esc(sh.notes||"")}" oninput="ui.sheet.data.notes=this.value" placeholder="Lente, luz, câmera lenta, props…"></div>
+      <div class="row">${sh._new?"":`<button class="btn ghost" style="color:var(--bad)" onclick="delShot('${sh.id}')">Apagar</button><button class="btn ghost" onclick="dupShot('${sh.id}')">Duplicar</button>`}
+        <span class="grow"></span><button class="btn ghost" onclick="closeSheet()">Cancelar</button><button class="btn primary" onclick="saveShot()">Salvar</button></div>`;
+  }
+  return `<div class="sheet-bg" onclick="if(event.target===this)closeSheet()"><div class="sheet">${c}</div></div>`;
+}
+function pick(name,val){
+  const st=document.querySelector(".sheet").scrollTop;
+  ui.sheet.data[name]=val;render();document.querySelector(".sheet").scrollTop=st;
+}
+
+/* ---------- ações ---------- */
+function createProj(){
+  const name=document.getElementById("nn").value.trim()||"Vídeo sem nome";
+  const m=MODELOS.find(x=>x.id===document.querySelector(".tpl.on").dataset.m);
+  const p={id:uid(),name,format:"9:16",created:Date.now(),script:"",notes:"",
+    shots:m.shots.map(s=>({...s,id:uid(),notes:"",takes:[],done:false})),
+    check:m.check.map(t=>({t,on:false}))};
+  db.projects.unshift(p);save();ui.sheet=null;openProj(p.id);
+}
+function openProj(id){ui.pid=id;ui.view="proj";ui.tab="plano";render();scrollTo(0,0)}
+function editShot(id){
+  const sh=id?{...P().shots.find(s=>s.id===id)}:{_new:true,id:uid(),scene:P().shots.at(-1)?.scene||"",type:"PM",angle:"Altura dos olhos",move:"Estático",desc:"",fala:"",dur:3,notes:"",takes:[],done:false};
+  openSheet("shot",sh);
+}
+function saveShot(){
+  const d=ui.sheet.data,p=P(),isNew=d._new;delete d._new;
+  if(isNew)p.shots.push(d);else p.shots[p.shots.findIndex(s=>s.id===d.id)]=d;
+  save();closeSheet();
+}
+function delShot(id){if(!confirm("Apagar este plano?"))return;const p=P();p.shots=p.shots.filter(s=>s.id!==id);save();closeSheet()}
+function dupShot(id){const p=P(),i=p.shots.findIndex(s=>s.id===id);p.shots.splice(i+1,0,{...p.shots[i],id:uid(),takes:[],done:false});save();closeSheet();toast("Plano duplicado")}
+function move(i,d){const a=P().shots,j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];save();render()}
+function tog(k){P().check[k].on=!P().check[k].on;save();render()}
+function addCheck(){const v=document.getElementById("newcheck").value.trim();if(!v)return;P().check.push({t:v,on:false});save();render();document.getElementById("newcheck").focus()}
+function delCheck(k){P().check.splice(k,1);save();render()}
+function p_resetCheck(){P().check.forEach(c=>c.on=false);save();render()}
+function resetTakes(){if(!confirm("Apagar todos os takes e desmarcar os planos?"))return;P().shots.forEach(s=>{s.takes=[];s.done=false});save();render()}
+function dupProj(){const p=JSON.parse(JSON.stringify(P()));p.id=uid();p.name+=" (cópia)";p.shots.forEach(s=>{s.id=uid();s.takes=[];s.done=false});db.projects.unshift(p);save();openProj(p.id);toast("Duplicado")}
+function delProj(){if(!confirm("Apagar este vídeo e todo o plano?"))return;db.projects=db.projects.filter(p=>p.id!==ui.pid);save();ui.view="home";render()}
+
+function asText(p){
+  let out=`🎬 ${p.name} (${p.format})\n`,last=null;
+  p.shots.forEach((s,i)=>{ if(s.scene!==last){out+=`\n— ${s.scene||"Sem cena"} —\n`;last=s.scene}
+    out+=`${s.done?"✅":"⬜"} ${String(i+1).padStart(2,"0")} [${s.type} · ${s.angle} · ${s.move} · ${s.dur}s] ${s.desc}${s.fala?`\n     💬 "${s.fala}"`:""}\n`});
+  return out;
+}
+function copyText(){navigator.clipboard.writeText(asText(P())).then(()=>toast("Copiado"),()=>prompt("Copie:",asText(P())))}
+function exportJSON(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(P(),null,2)],{type:"application/json"}));a.download=P().name.replace(/[^\w\-]+/g,"_")+".json";a.click()}
+function importJSON(){const i=document.createElement("input");i.type="file";i.accept=".json";i.onchange=async()=>{try{const p=JSON.parse(await i.files[0].text());if(!p.shots)throw 0;p.id=uid();db.projects.unshift(p);save();render();toast("Importado")}catch(e){alert("Arquivo inválido")}};i.click()}
+
+/* ============ MODO SET ============ */
+let timerInt=null;
+function openSet(){const p=P();const i=p.shots.findIndex(s=>!s.done);ui.set={i:i<0?0:i,rec:null};render()}
+function setMode(){
+  const p=P(),i=ui.set.i,sh=p.shots[i],n=p.shots.length,st=stats(p);
+  const best=sh.takes.find(t=>t.st==="best");
+  const el=ui.set.rec?Math.floor((Date.now()-ui.set.rec)/1000):null;
+  return `<div class="set">
+    <div class="set-top"><button class="btn sm" onclick="closeSet()">Sair</button><span class="grow"></span>
+      <span class="prog">${st.d}/${n} feitos</span>
+      ${p.script||p.shots.some(s=>s.fala)?`<button class="btn sm" onclick="openTP(${i})">Teleprompter</button>`:""}</div>
+    <div class="set-body">
+      <div class="bar" style="margin:0 0 16px"><i style="width:${st.d/n*100}%"></i></div>
+      <div class="slate">
+        <div><div class="label">Cena</div><div class="v" style="font-size:15px;font-family:var(--sans);margin-top:8px">${esc(sh.scene||"—")}</div></div>
+        <div><div class="label">Plano</div><div class="v">${String(i+1).padStart(2,"0")}<span class="muted" style="font-size:16px">/${n}</span></div></div>
+        <div><div class="label">Take</div><div class="v" style="color:${ui.set.rec?'var(--rec)':'inherit'}">${sh.takes.length+(ui.set.rec?0:1)}</div></div>
+      </div>
+      ${sh.done?`<div style="color:var(--ok);font-weight:700;margin-bottom:6px">✓ Plano concluído${best?` — melhor: T${best.n}`:""}</div>`:""}
+      <div class="big">${esc(sh.desc)||"(sem descrição)"}</div>
+      ${sh.fala?`<div class="fala">${esc(sh.fala)}</div>`:""}
+      <div class="tech">
+        <div><div class="label">Enquadramento</div><div class="v">${esc(sh.type)} · ${esc(TIPOS[sh.type]?.[0]||"")}</div><div class="h">${esc(TIPOS[sh.type]?.[1]||"")}</div></div>
+        <div><div class="label">Ângulo</div><div class="v">${esc(sh.angle)}</div><div class="h">${esc(ANGULOS[sh.angle]?.[0]||"")}</div></div>
+        <div><div class="label">Movimento</div><div class="v">${esc(sh.move)}</div><div class="h">${esc(MOVS[sh.move]?.[0]||"")}</div></div>
+        <div><div class="label">Duração no vídeo</div><div class="v">${+sh.dur}s</div><div class="h">${sh.type==="SOM"?"Gravar ~30 s de som contínuo.":`Grave ${Math.max(+sh.dur+3,5)}–8 s (sobra para o corte).`}</div></div>
+      </div>
+      ${sh.notes?`<p><span class="label">Notas</span><br>${esc(sh.notes)}</p>`:""}
+      ${ui.set.rec?`<div class="timer live" id="tmr"><span class="dot"></span>${fmt(el)}</div>`:""}
+      <div class="label" style="margin-top:14px">Takes</div>
+      ${sh.takes.length?sh.takes.map((t,k)=>`<div class="tk"><span class="n">T${t.n}</span><span class="muted" style="font-family:var(--mono);font-size:13px">${t.len!=null?fmt(t.len):""}</span>
+        <div class="s"><button class="ok ${t.st==='ok'?'on':''}" onclick="mark(${k},'ok')">Bom</button><button class="bad ${t.st==='bad'?'on':''}" onclick="mark(${k},'bad')">Ruim</button><button class="best ${t.st==='best'?'on':''}" onclick="mark(${k},'best')" aria-label="Melhor take">★</button></div></div>`).reverse().join("")
+        :`<p class="muted">Nenhum take ainda. Aperte REC quando começar a gravar na câmera.</p>`}
+    </div>
+    <div class="set-foot">
+      <button class="btn" onclick="go(-1)" ${i===0?"disabled style='opacity:.3'":""} aria-label="Plano anterior">‹</button>
+      ${ui.set.rec?`<button class="btn rec" onclick="stopRec()">■ Parar take</button>`
+        :`<div class="row" style="flex-wrap:nowrap"><button class="btn rec grow" onclick="startRec()">● REC take ${sh.takes.length+1}</button>${sh.takes.length?`<button class="btn primary" onclick="doneShot()">${sh.done?"Próximo":"✓ Feito"}</button>`:""}</div>`}
+      <button class="btn" onclick="go(1)" ${i===n-1?"disabled style='opacity:.3'":""} aria-label="Próximo plano">›</button>
+    </div></div>`;
+}
+const fmt=s=>`${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`;
+function startRec(){ui.set.rec=Date.now();render();clearInterval(timerInt);timerInt=setInterval(()=>{const e=document.getElementById("tmr");if(e)e.innerHTML=`<span class="dot"></span>${fmt(Math.floor((Date.now()-ui.set.rec)/1000))}`},250);if(navigator.vibrate)navigator.vibrate(60)}
+function stopRec(){clearInterval(timerInt);const sh=P().shots[ui.set.i];sh.takes.push({n:sh.takes.length+1,st:null,len:Math.floor((Date.now()-ui.set.rec)/1000),at:Date.now()});ui.set.rec=null;save();render()}
+function mark(k,st){const sh=P().shots[ui.set.i],t=sh.takes[k];if(st==="best")sh.takes.forEach(x=>{if(x.st==="best")x.st="ok"});t.st=t.st===st?null:st;save();render()}
+function doneShot(){const p=P(),sh=p.shots[ui.set.i];
+  if(!sh.done){if(!sh.takes.some(t=>t.st==="best")){const ok=[...sh.takes].reverse().find(t=>t.st!=="bad");if(ok)ok.st="best"}sh.done=true;save()}
+  const nx=p.shots.findIndex((s,k)=>k>ui.set.i&&!s.done),any=p.shots.findIndex(s=>!s.done);
+  if(nx>=0)ui.set.i=nx;else if(any>=0)ui.set.i=any;else{toast("Todos os planos gravados!");closeSet();return}
+  render();document.querySelector(".set-body").scrollTop=0}
+function go(d){if(ui.set.rec)return;ui.set.i=Math.max(0,Math.min(P().shots.length-1,ui.set.i+d));render()}
+function closeSet(){if(ui.set?.rec&&!confirm("Um take está em andamento. Sair mesmo assim?"))return;clearInterval(timerInt);ui.set=null;render()}
+
+/* ============ TELEPROMPTER ============ */
+let tpRaf=null;
+const tpPref=()=>JSON.parse(localStorage.getItem("diretor.tp")||'{"size":42,"speed":40,"mirror":false}');
+function openTP(i){const p=P();const txt=(i!=null&&p.shots[i].fala)?p.shots[i].fala:(p.script||p.shots.filter(s=>s.fala).map(s=>s.fala).join("\n\n"));
+  if(!txt.trim()){toast("Sem texto para o teleprompter");return}
+  ui.tp={txt,y:0,play:false,...tpPref()};render()}
+function prompter(){const t=ui.tp;return`<div class="tp ${t.mirror?'mirror':''}">
+  <div class="tp-view" onclick="tpToggle()"><div class="tp-line"></div><div class="tp-text" id="tpt" style="--tps:${t.size}px">${esc(t.txt)}</div></div>
+  <div class="tp-ctl"><button class="btn sm" onclick="tpClose()">Fechar</button>
+    <button class="btn sm ${t.play?'rec':'primary'}" id="tpp" onclick="tpToggle()">${t.play?"Pausar":"Rolar"}</button>
+    <button class="btn sm" onclick="ui.tp.y=0">Início</button>
+    <label class="row muted" style="font-size:12px">Vel <input type="range" min="10" max="150" value="${t.speed}" oninput="tpSet('speed',+this.value)"></label>
+    <label class="row muted" style="font-size:12px">Fonte <input type="range" min="24" max="90" value="${t.size}" oninput="tpSet('size',+this.value);document.getElementById('tpt').style.setProperty('--tps',this.value+'px')"></label>
+    <button class="btn sm" onclick="tpSet('mirror',!ui.tp.mirror);document.querySelector('.tp').classList.toggle('mirror')">Espelhar</button></div></div>`}
+function tpSet(k,v){ui.tp[k]=v;const {size,speed,mirror}=ui.tp;localStorage.setItem("diretor.tp",JSON.stringify({size,speed,mirror}))}
+function tpToggle(){ui.tp.play=!ui.tp.play;const b=document.getElementById("tpp");b.textContent=ui.tp.play?"Pausar":"Rolar";b.className="btn sm "+(ui.tp.play?"rec":"primary")}
+function tpStart(){cancelAnimationFrame(tpRaf);let last=performance.now();const el=document.getElementById("tpt");
+  const f=now=>{if(!ui.tp)return;const dt=(now-last)/1000;last=now;if(ui.tp.play)ui.tp.y+=ui.tp.speed*dt;
+    const max=el.scrollHeight-innerHeight*0.5;if(ui.tp.y>max){ui.tp.y=max;}el.style.top=(-ui.tp.y)+"px";tpRaf=requestAnimationFrame(f)};tpRaf=requestAnimationFrame(f)}
+function tpClose(){cancelAnimationFrame(tpRaf);ui.tp=null;render()}
+
+/* atalhos de teclado (PC / controle bluetooth) */
+addEventListener("keydown",e=>{
+  if(/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
+  if(ui.tp){if(e.key===" "){e.preventDefault();tpToggle()}if(e.key==="Escape")tpClose();if(e.key==="ArrowUp")ui.tp.y-=60;if(e.key==="ArrowDown")ui.tp.y+=60;return}
+  if(ui.set){if(e.key===" "){e.preventDefault();ui.set.rec?stopRec():startRec()}if(e.key==="ArrowRight")go(1);if(e.key==="ArrowLeft")go(-1);if(e.key==="Enter"&&!ui.set.rec)doneShot();if(e.key==="Escape")closeSet()}
+});
+render();
+if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>

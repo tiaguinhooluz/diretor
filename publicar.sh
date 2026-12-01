@@ -8,5 +8,6 @@ MSG="${1:-atualização}"
 V=$(grep -o 'const VERSAO="[^"]*"' index.html | cut -d'"' -f2)
 git add -A
 git commit -qm "v$V - $MSG" || echo "(nada para publicar)"
+gh auth setup-git  # o caminho do gh muda quando o Hermes atualiza
 git push -q
 echo "Publicado v$V -> https://tiaguinhooluz.github.io/diretor/ (1-2 min para aparecer)"

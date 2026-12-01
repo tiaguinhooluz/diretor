@@ -54,6 +54,9 @@ header.top h1{font-size:17px;margin:0;flex:1;white-space:nowrap;overflow:hidden;
 .scene-h{margin:22px 0 6px;display:flex;align-items:baseline;gap:8px}
 .scene-h b{font-size:13px;letter-spacing:.5px}
 .shot{display:grid;grid-template-columns:46px 1fr auto;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:start}
+.ck{width:46px;height:46px;border-radius:10px;border:2px solid var(--line);font-family:var(--mono);font-size:16px;font-weight:700;color:var(--accent)}
+.ck:hover{border-color:var(--accent)}
+.shot.done .ck{background:var(--ok);border-color:var(--ok);color:#00140a;font-size:22px}
 .shot .num{font-family:var(--mono);font-size:20px;font-weight:700;color:var(--accent);line-height:1.1}
 .shot.done .num{color:var(--ok)}
 .shot.done .desc{color:var(--muted);text-decoration:line-through;text-decoration-color:#555}
@@ -152,7 +155,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent)}
 <div id="app"></div>
 
 <script>
-const VERSAO="1.1"; // aumentar a cada atualização publicada
+const VERSAO="1.2"; // aumentar a cada atualização publicada
 /* ============ VOCABULÁRIO (para quem está aprendendo) ============ */
 const TIPOS = {
   "PG":  ["Plano geral","Mostra o ambiente inteiro. Situa onde a cena acontece."],
@@ -347,7 +350,7 @@ function proj(){
       lastScene=sh.scene;
       const tk=sh.takes.length?`<div class="takes-mini">${sh.takes.map(t=>`<span class="${t.st||''}">T${t.n}${t.st==="best"?"★":t.st==="ok"?"✓":t.st==="bad"?"✗":""}</span>`).join(" ")}</div>`:"";
       return head+`<div class="shot ${sh.done?'done':''}">
-        <div class="num" onclick="editShot('${sh.id}')">${String(i).padStart(2,"0")}</div>
+        <button class="ck" onclick="toggleDone('${sh.id}')" aria-label="Marcar plano como feito" aria-pressed="${!!sh.done}">${sh.done?"✓":String(i).padStart(2,"0")}</button>
         <div onclick="editShot('${sh.id}')" style="cursor:pointer">
           <div class="tags"><span class="tag t" title="${esc(TIPOS[sh.type]?.[0])}">${esc(sh.type)}</span><span class="tag">${esc(sh.angle)}</span><span class="tag">${esc(sh.move)}</span><span class="tag">${+sh.dur||0}s</span></div>
           <div class="desc">${esc(sh.desc)||'<span class="muted">Sem descrição</span>'}</div>
@@ -448,6 +451,7 @@ function saveShot(){
 }
 function delShot(id){if(!confirm("Apagar este plano?"))return;const p=P();p.shots=p.shots.filter(s=>s.id!==id);save();closeSheet()}
 function dupShot(id){const p=P(),i=p.shots.findIndex(s=>s.id===id);p.shots.splice(i+1,0,{...p.shots[i],id:uid(),takes:[],done:false});save();closeSheet();toast("Plano duplicado")}
+function toggleDone(id){const sh=P().shots.find(s=>s.id===id);sh.done=!sh.done;save();const y=scrollY;render();scrollTo(0,y);if(sh.done&&navigator.vibrate)navigator.vibrate(30)}
 function move(i,d){const a=P().shots,j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];save();render()}
 function tog(k){P().check[k].on=!P().check[k].on;save();render()}
 function addCheck(){const v=document.getElementById("newcheck").value.trim();if(!v)return;P().check.push({t:v,on:false});save();render();document.getElementById("newcheck").focus()}
